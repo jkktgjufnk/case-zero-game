@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@font-face { font-family: "Messiri"; font-weight: 700; font-display: swap; src: url("@fontsource/el-messiri/files/el-messiri-arabic-700-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Messiri"; font-weight: 700; font-display: swap; src: url("@fontsource/el-messiri/files/el-messiri-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Plex"; font-weight: 400; font-display: swap; src: url("@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Plex"; font-weight: 600; font-display: swap; src: url("@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Plex"; font-weight: 400; font-display: swap; src: url("@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Plex"; font-weight: 600; font-display: swap; src: url("@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+
+@theme {
+  --color-night: #0e1626;
+  --color-coal: #0a0d14;
+  --color-panel: #172238;
+  --color-line: #2c3a57;
+  --color-crimson: #b3263a;
+  --color-brass: #c2a05a;
+  --color-frost: #e9edf3;
+  --color-mist: #a3aec0;
+  --color-paper: #e9e2d0;
+  --color-ink: #26221b;
+  --color-ink2: #5a5244;
+  --font-sans: "Plex", system-ui, Tahoma, Arial, sans-serif;
+  --font-display: "Messiri", "Plex", system-ui, Tahoma, sans-serif;
+}
+
+@layer base {
+  html { scroll-padding-bottom: 90px; color-scheme: dark; background: var(--color-night); -webkit-tap-highlight-color: rgba(194, 160, 90, 0.2); }
+  body { margin: 0; color: var(--color-frost); font-family: var(--font-sans); line-height: 1.8; min-height: 100dvh; overflow-x: hidden; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.45; text-wrap: balance; scroll-margin-top: 90px; }
+  p { text-wrap: pretty; }
+  button, a, select, input, textarea, summary { touch-action: manipulation; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-brass); outline-offset: 2px; }
+  input, textarea, select { background: #0c1220; color: var(--color-frost); border: 1px solid #46587d; border-radius: 6px; padding: 8px 12px; min-height: 44px; max-width: 100%; font: inherit; }
+}
+
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 18px; border-radius: 6px; border: 1px solid #46587d; background: transparent; color: var(--color-frost); font-weight: 600; text-decoration: none; transition: background-color .15s, border-color .15s; }
+  .btn:hover:not(:disabled) { background: #22304d; border-color: var(--color-brass); }
+  .btn:disabled { opacity: .45; }
+  .btn-red { background: var(--color-crimson); border-color: var(--color-crimson); color: #fff; }
+  .btn-red:hover:not(:disabled) { background: #c93048; border-color: #ffd9a0; }
+  .btn-sm { min-height: 44px; padding: 4px 12px; font-size: .875rem; }
+
+  /* الورق: كل ما هو معلومة */
+  .paper { background: var(--color-paper); color: var(--color-ink); border-radius: 3px; box-shadow: 0 14px 30px -18px #000; }
+  .paper .btn { border-color: #8d826b; color: var(--color-ink); }
+  .paper .btn:hover:not(:disabled) { background: #d9cfb6; border-color: var(--color-ink); }
+  .paper .btn-red { color: #fff; border-color: var(--color-crimson); }
+  .paper .btn-red:hover:not(:disabled) { background: #8f1c2d; }
+  .paper .muted { color: var(--color-ink2); }
+  .paper :focus-visible { outline-color: #7a1424; }
+
+  /* لسان الملف */
+  .folder { position: relative; margin-top: 30px; border-radius: 0 3px 3px 3px; }
+  .folder > .tab { position: absolute; bottom: 100%; right: 0; background: var(--color-paper); color: var(--color-ink); padding: 2px 18px; border-radius: 8px 8px 0 0; font-family: var(--font-display); font-size: .9rem; }
+
+  .tag { position: relative; padding-inline-start: 34px; }
+  .tag::before { content: ""; position: absolute; inset-inline-start: 11px; top: 18px; width: 11px; height: 11px; border-radius: 50%; background: var(--color-night); box-shadow: 0 0 0 2px #a99d82; }
+
+  .stamp { display: inline-block; border: 2px solid currentColor; border-radius: 4px; padding: 0 10px; font-family: var(--font-display); font-size: .8rem; transform: rotate(-4deg); white-space: nowrap; }
+  .chip { display: inline-block; border: 1px solid #46587d; border-radius: 99px; padding: 0 10px; font-size: .78rem; white-space: nowrap; }
+  .paper .chip { border-color: #8d826b; }
+  .meter { height: 6px; background: #0b101c; border-radius: 9px; overflow: hidden; }
+  .meter > i { display: block; height: 100%; background: var(--color-crimson); }
+  .panel { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 8px; }
+  .wrap { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-right)); }
+  .spot { position: absolute; width: 44px; height: 44px; margin: -22px; border-radius: 50%; display: grid; place-items: center; background: transparent; border: 0; padding: 0; }
+  .spot > span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #0a0d14d9; border: 2px solid var(--color-brass); color: #fff; font-size: .8rem; font-weight: 600; }
+  .spot.done > span { border-color: #6c7a93; color: #c3ccdc; }
+  .spot:hover > span, .spot[aria-pressed="true"] > span { background: var(--color-crimson); border-color: #fff; }
+}
+
+dialog { margin: auto; padding: 0; border: 0; background: transparent; max-width: min(38rem, calc(100vw - 24px)); width: 100%; max-height: calc(100dvh - 24px); overscroll-behavior: contain; }
+dialog::backdrop { background: rgba(5, 7, 12, .8); }
+
+.enter { animation: enter .5s ease-out both; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+html.calm *, html.calm *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
