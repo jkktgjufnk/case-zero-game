@@ -1,0 +1,101 @@
+name: Import CASE ZERO ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "case-zero-game.zip"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: case-zero-zip-import
+  cancel-in-progress: false
+
+jobs:
+  import-project:
+    name: Extract project into repository root
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out uploaded archive
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate archive
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="case-zero-game.zip"
+          if [[ ! -f "$ZIP" ]]; then
+            echo "::error::Expected $ZIP in the repository root."
+            exit 1
+          fi
+          unzip -tq "$ZIP"
+          if [[ -z "$(unzip -Z1 "$ZIP" | grep -vE '(^|/)\\.\\.?(/|$)' | head -n 1)" ]]; then
+            echo "::error::The ZIP archive is empty."
+            exit 1
+          fi
+
+      - name: Extract without changing project contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/case-zero-extracted"
+          unzip -q "case-zero-game.zip" -d "$RUNNER_TEMP/case-zero-extracted"
+
+          # Copy archive contents into the repository root, preserving file data and folders.
+          # Keep Git metadata and this automation workflow intact.
+          rsync -a --exclude='/.git/' --exclude='/.github/workflows/import-case-zero-zip.yml' \
+            "$RUNNER_TEMP/case-zero-extracted/" "$GITHUB_WORKSPACE/"
+
+          # Confirm that extraction produced project files before deleting the archive.
+          if [[ -z "$(find "$RUNNER_TEMP/case-zero-extracted" -mindepth 1 -print -quit)" ]]; then
+            echo "::error::No files were extracted."
+            exit 1
+          fi
+          rm "case-zero-game.zip"
+
+      - name: Commit and push extracted project
+        id: commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No extracted changes to commit."
+            exit 0
+          fi
+          git commit -m "Import CASE ZERO game project from ZIP"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish result report
+        if: always()
+        shell: bash
+        env:
+          JOB_STATUS: ${{ job.status }}
+          CHANGED: ${{ steps.commit.outputs.changed }}
+        run: |
+          {
+            echo "## CASE ZERO ZIP import report"
+            echo ""
+            echo "- Archive: `case-zero-game.zip`"
+            echo "- Target branch: `main`"
+            echo "- Result: **${JOB_STATUS}**"
+            if [[ "${CHANGED:-false}" == "true" ]]; then
+              echo "- Commit: extracted project files were committed and pushed."
+              echo "- ZIP cleanup: completed."
+            elif [[ "${JOB_STATUS}" == "success" ]]; then
+              echo "- Commit: no new changes were detected."
+            else
+              echo "- Check the failed step above for details. The ZIP is retained unless extraction completed."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
